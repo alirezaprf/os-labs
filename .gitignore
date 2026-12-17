@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+build/
+*.o
+*.exe
+*.out
+*.pem
+*.ppk
+*.zip
+*.rar

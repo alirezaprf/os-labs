@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="265" viewBox="0 0 840 265" role="img" aria-labelledby="title desc">
+<title id="title">Four schedules for the same twenty ticks</title><desc id="desc">Each row runs jobs P0 through P3 using a different scheduling policy. All end at tick twenty.</desc>
+<style>text { font-family: system-ui, sans-serif; font-size: 15px; fill: #455668; font-variant-numeric: tabular-nums } .strong{font-weight:600} .label{fill:white;font-weight:650} @media(prefers-color-scheme:dark){text{fill:#c3d1dd}}</style>
+<text x="145" y="20" text-anchor="start" class="strong">Time in CPU ticks</text>
+<text x="145" y="48" text-anchor="middle" class="">0</text>
+<path d="M145 57 L145 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="211" y="48" text-anchor="middle" class="">2</text>
+<path d="M211 57 L211 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="277" y="48" text-anchor="middle" class="">4</text>
+<path d="M277 57 L277 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="343" y="48" text-anchor="middle" class="">6</text>
+<path d="M343 57 L343 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="409" y="48" text-anchor="middle" class="">8</text>
+<path d="M409 57 L409 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="475" y="48" text-anchor="middle" class="">10</text>
+<path d="M475 57 L475 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="541" y="48" text-anchor="middle" class="">12</text>
+<path d="M541 57 L541 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="607" y="48" text-anchor="middle" class="">14</text>
+<path d="M607 57 L607 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="673" y="48" text-anchor="middle" class="">16</text>
+<path d="M673 57 L673 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="739" y="48" text-anchor="middle" class="">18</text>
+<path d="M739 57 L739 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="805" y="48" text-anchor="middle" class="">20</text>
+<path d="M805 57 L805 253" stroke="#8495a7" stroke-opacity=".35"/>
+<text x="130" y="86" text-anchor="end" class="strong">FCFS</text>
+<rect x="146" y="62" width="229" height="38" rx="4" fill="#2563aa"/>
+<text x="260.5" y="86" text-anchor="middle" class="label">P0</text>
+<rect x="377" y="62" width="97" height="38" rx="4" fill="#007967"/>
+<text x="425.5" y="86" text-anchor="middle" class="label">P1</text>
+<rect x="476" y="62" width="295" height="38" rx="4" fill="#8252aa"/>
+<text x="623.5" y="86" text-anchor="middle" class="label">P2</text>
+<rect x="773" y="62" width="31" height="38" rx="4" fill="#ae5218"/>
+<text x="788.5" y="86" text-anchor="middle" class="label">P3</text>
+<text x="130" y="135" text-anchor="end" class="strong">Shortest first</text>
+<rect x="146" y="111" width="31" height="38" rx="4" fill="#ae5218"/>
+<text x="161.5" y="135" text-anchor="middle" class="label">P3</text>
+<rect x="179" y="111" width="97" height="38" rx="4" fill="#007967"/>
+<text x="227.5" y="135" text-anchor="middle" class="label">P1</text>
+<rect x="278" y="111" width="229" height="38" rx="4" fill="#2563aa"/>
+<text x="392.5" y="135" text-anchor="middle" class="label">P0</text>
+<rect x="509" y="111" width="295" height="38" rx="4" fill="#8252aa"/>
+<text x="656.5" y="135" text-anchor="middle" class="label">P2</text>
+<text x="130" y="184" text-anchor="end" class="strong">Priority</text>
+<rect x="146" y="160" width="229" height="38" rx="4" fill="#2563aa"/>
+<text x="260.5" y="184" text-anchor="middle" class="label">P0</text>
+<rect x="377" y="160" width="295" height="38" rx="4" fill="#8252aa"/>
+<text x="524.5" y="184" text-anchor="middle" class="label">P2</text>
+<rect x="674" y="160" width="31" height="38" rx="4" fill="#ae5218"/>
+<text x="689.5" y="184" text-anchor="middle" class="label">P3</text>
+<rect x="707" y="160" width="97" height="38" rx="4" fill="#007967"/>
+<text x="755.5" y="184" text-anchor="middle" class="label">P1</text>
+<text x="130" y="233" text-anchor="end" class="strong">Round Robin</text>
+<rect x="146" y="209" width="64" height="38" rx="4" fill="#2563aa"/>
+<text x="178.0" y="233" text-anchor="middle" class="label">P0</text>
+<rect x="212" y="209" width="64" height="38" rx="4" fill="#007967"/>
+<text x="244.0" y="233" text-anchor="middle" class="label">P1</text>
+<rect x="278" y="209" width="64" height="38" rx="4" fill="#8252aa"/>
+<text x="310.0" y="233" text-anchor="middle" class="label">P2</text>
+<rect x="344" y="209" width="31" height="38" rx="4" fill="#ae5218"/>
+<text x="359.5" y="233" text-anchor="middle" class="label">P3</text>
+<rect x="377" y="209" width="64" height="38" rx="4" fill="#2563aa"/>
+<text x="409.0" y="233" text-anchor="middle" class="label">P0</text>
+<rect x="443" y="209" width="31" height="38" rx="4" fill="#007967"/>
+<text x="458.5" y="233" text-anchor="middle" class="label">P1</text>
+<rect x="476" y="209" width="64" height="38" rx="4" fill="#8252aa"/>
+<text x="508.0" y="233" text-anchor="middle" class="label">P2</text>
+<rect x="542" y="209" width="64" height="38" rx="4" fill="#2563aa"/>
+<text x="574.0" y="233" text-anchor="middle" class="label">P0</text>
+<rect x="608" y="209" width="64" height="38" rx="4" fill="#8252aa"/>
+<text x="640.0" y="233" text-anchor="middle" class="label">P2</text>
+<rect x="674" y="209" width="31" height="38" rx="4" fill="#2563aa"/>
+<text x="689.5" y="233" text-anchor="middle" class="label">P0</text>
+<rect x="707" y="209" width="64" height="38" rx="4" fill="#8252aa"/>
+<text x="739.0" y="233" text-anchor="middle" class="label">P2</text>
+<rect x="773" y="209" width="31" height="38" rx="4" fill="#8252aa"/>
+<text x="788.5" y="233" text-anchor="middle" class="label">P2</text>
+</svg>

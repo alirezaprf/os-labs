@@ -1,5 +1,5 @@
 import socket
-from threading import Thread, Event
+from threading import Thread, Event, Lock
 import time
 HOST = '127.0.0.1'  # Standard loopback interface address (localhost)
 PORT = 1373    # Port to listen on (non-privileged ports are > 1023)
@@ -17,26 +17,27 @@ class MsgLock(Event):
         return super().set()
 
     def close(self):
-        self.set(None)
         self.alive = False
+        self.set(None)
 
 
 subs = {}
+registry = Lock()
 
 
 def ping_client(conn: socket.socket, lock: MsgLock, addr):
     conn.settimeout(2)
     failed = 0
-    while True:
+    while lock.alive:
         try:
-            conn.sendall(b"Ping")
+            conn.sendall(b"Ping\n")
             x = conn.recv(BUFFER).decode()
-            if x  == "Pong":
+            if x == "Pong":
                 failed = 0
                 print(addr, 'ping alive : ')
             else:
-                raise Exception()
-        except:
+                raise ConnectionError()
+        except OSError:
             failed += 1
 
         if failed:
@@ -53,10 +54,13 @@ def handler(conn: socket.socket, addr: tuple):
     try:
         with conn:
             print('Connected -->>', *addr)
-            while True:
-                data = conn.recv(BUFFER)
-                if not data:
-                    break
+            conn.settimeout(5)
+            with conn.makefile("rb") as stream:
+                data = stream.readline(BUFFER + 1)
+            if not data.endswith(b"\n") or len(data) > BUFFER:
+                return
+            data = data[:-1]
+            if data:
 
                 data = data.decode()
                 data = data.split("-")
@@ -68,46 +72,58 @@ def handler(conn: socket.socket, addr: tuple):
                     topic = data[1]
                     msg = "-".join(data[2:])
 
-                    for lock in subs.get(topic, []):
-                        lock: MsgLock
+                    with registry:
+                        listeners = list(subs.get(topic, []))
+                    for lock in listeners:
                         lock.set(msg)
 
                     conn.sendall(b"PubAck")
-                    break
+                    return
                 elif cmd == "Subscribe":
                     # ---------------------------------------------------------------------------- #
                     #                                   Subscribe                                  #
                     # ---------------------------------------------------------------------------- #
                     topic = data[1]
-                    conn.sendall(b"SubAck")
                     lock = MsgLock()
-                    if subs.get(topic) is None:
-                        subs[topic] = []
-
-                    subs[topic].append(lock)
-                    Thread(target=ping_client, args=(conn, lock, addr)).start()
-                    print("asdasda")
-                    while True:
-                        lock.wait()
-                        if not lock.alive:
-                            break
-                        conn.sendall(str.encode("Message-" + lock.msg))
-                        lock.clear()
-                if cmd == "Ping":
+                    with registry:
+                        subs.setdefault(topic, []).append(lock)
+                    try:
+                        conn.sendall(b"SubAck\n")
+                        Thread(target=ping_client, args=(conn, lock, addr), daemon=True).start()
+                        while True:
+                            lock.wait()
+                            if not lock.alive:
+                                break
+                            message = lock.msg
+                            lock.clear()
+                            if message is not None:
+                                conn.sendall(f"Message-{message}\n".encode())
+                    finally:
+                        lock.close()
+                        with registry:
+                            subs[topic].remove(lock)
+                            if not subs[topic]:
+                                del subs[topic]
+                elif cmd == "Ping":
                     conn.sendall(b"Pong")
-                    break
-                else:
-                    break
-    except:
-        print('Error Occured: ', addr)
+    except (OSError, UnicodeError, IndexError):
+        print('Connection error: ', addr)
 
     print('Disconnected -x- ', addr)
 
 
-with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
-    s.bind((HOST, PORT))
-    s.listen()
+def serve(port=PORT):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind((HOST, port))
+        s.listen()
+        print(f"Listening on {s.getsockname()[1]}", flush=True)
+        while True:
+            conn, addr = s.accept()
+            Thread(target=handler, args=(conn, addr), daemon=True).start()
 
-    while True:
-        conn, addr = s.accept()
-        Thread(target=handler, args=(conn, addr)).start()
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--port", type=int, default=PORT)
+    serve(parser.parse_args().port)

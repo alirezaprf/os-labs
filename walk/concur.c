@@ -1,102 +1,62 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <time.h>
-#include <sys/types.h>
-#include <sys/wait.h>
+#include <errno.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <sys/wait.h>
 #include <unistd.h>
-#include <string.h>
-#define thread_num 6
 
-typedef struct
-{
-    int hist[25];
-} Hist;
+#include "walk.h"
 
-
-int id;
-int main_thread;
-int pid;
-int numbers = 500 * 1000;
-Hist *instance;
-
-void printHistogram(int *hist) {
-     int i, j;
-     for (i = 0; i < 25; i++) {
-          for (j = 0; j < hist[i]; j++) {
-	       printf("*");
-	   }
-	   printf("\n");
-     }
-}
-
-int main()
-{
-    srand(time(NULL));
-
-    if ((id = shmget(IPC_PRIVATE, sizeof(Hist), IPC_CREAT | 0666)) < 0)
-    {
-        printf("womething went wrong while sharing memory");
-        exit(-1);
+int main(void) {
+    int id = shmget(IPC_PRIVATE, workers * sizeof(Hist), IPC_CREAT | 0600);
+    if (id < 0) {
+        perror("shmget");
+        return EXIT_FAILURE;
+    }
+    Hist *rows = shmat(id, NULL, 0);
+    if (rows == (void *)-1) {
+        perror("shmat");
+        shmctl(id, IPC_RMID, NULL);
+        return EXIT_FAILURE;
+    }
+    /* Children inherit the attachment. The last detach frees the segment. */
+    if (shmctl(id, IPC_RMID, NULL) < 0) {
+        perror("shmctl");
+        shmdt(rows);
+        return EXIT_FAILURE;
     }
 
-    main_thread = getpid();
-    for (int i = 0; i < thread_num; i++)
-    {
-    	int gpid = getpid();
-        if (gpid == main_thread){
-            pid = fork();
-            // printf("pid : %d\n",getpid());
-            }
-        else
+    pid_t children[workers];
+    int started = 0;
+    for (int w = 0; w < workers; w++) {
+        pid_t pid = fork();
+        if (pid < 0) {
+            perror("fork");
             break;
-    }
-    if ((instance = (Hist *)shmat(id, NULL, 0)) == (Hist *)-1)
-    {
-        printf("something went wrong while connecting to shared memory");
-        exit(-1);
-    }
-    
-    if (getpid() == main_thread)
-    {
-        for (int i = 0; i < thread_num; i++)
-        {
-            wait(NULL);
         }
-	//printf("2, %d\n",getpid());
-    }
-    else
-    {
-    	//printf("3, %d\n",getpid());
-        int counter, randnum;
-        for (int i = 0; i < numbers / thread_num; i++)
-        {
-            counter = 0;
-            for (int j = 0; j < 12; j++)
-            {
-                randnum = rand() % 101;
-                if (randnum >= 49)
-                {
-                    counter++;
-                }
-                else
-                {
-                    counter--;
-                }
-            }
-            instance->hist[counter + 12]++;
+        if (pid == 0) {
+            simulate(&rows[w], w);
+            _exit(EXIT_SUCCESS);
         }
-
-        exit(0);
+        children[started++] = pid;
     }
 
-    printHistogram(instance->hist);
+    int failed = started != workers;
+    for (int w = 0; w < started; w++) {
+        int status;
+        pid_t result;
+        do {
+            result = waitpid(children[w], &status, 0);
+        } while (result < 0 && errno == EINTR);
+        if (result < 0 || !WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+            fprintf(stderr, "Worker %d failed\n", w);
+            failed = 1;
+        }
+    }
 
-    return 0;
+    int rc = failed ? EXIT_FAILURE : printHistogram(rows);
+    if (shmdt(rows) < 0) {
+        perror("shmdt");
+        return EXIT_FAILURE;
+    }
+    return rc;
 }
-
-
-
-
-
